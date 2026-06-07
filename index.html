@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voshaar Portfolio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f4f0;color:#222;min-height:100vh}
+header{background:#2d5a27;color:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.3rem;font-weight:700}
+header span{font-size:0.8rem;opacity:0.7}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+nav{background:#3a7232;display:flex;flex-wrap:wrap;padding:0 16px;gap:0}
+nav button{background:none;border:none;color:rgba(255,255,255,0.7);padding:10px 14px;cursor:pointer;font-size:0.85rem;border-bottom:3px solid transparent;transition:all 0.15s;white-space:nowrap}
+nav button:hover{color:white;background:rgba(255,255,255,0.08)}
+nav button.active{color:white;border-bottom-color:#a8d5a2;font-weight:600}
+main{padding:20px;max-width:1100px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.card{background:white;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.09);padding:18px;margin-bottom:16px}
+.card h2{font-size:1rem;color:#2d5a27;margin-bottom:14px}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:0.73rem;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:0.04em}
+.fg.grow{flex:1;min-width:140px}
+.fg input,.fg select,.fg textarea{border:1px solid #ccc;border-radius:5px;padding:7px 10px;font-size:0.88rem;background:white;font-family:Arial,sans-serif;color:#222}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#3a7232;box-shadow:0 0 0 2px rgba(58,114,50,0.15)}
+.fg textarea{resize:vertical;min-height:64px}
+.btn{background:#3a7232;color:white;border:none;border-radius:5px;padding:8px 16px;cursor:pointer;font-size:0.88rem;font-family:Arial,sans-serif;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#2d5a27}
+.btn-sm{padding:4px 10px;font-size:0.78rem;font-weight:400}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.5);color:white}
+.btn-ghost:hover{background:rgba(255,255,255,0.12)}
+.btn-danger{background:#c0392b}.btn-danger:hover{background:#a93226}
+.btn-secondary{background:#5a6268}.btn-secondary:hover{background:#3d4247}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:0.73rem;font-weight:600;white-space:nowrap}
+.bg-green{background:#d4edda;color:#155724}.bg-yellow{background:#fff3cd;color:#856404}
+.bg-blue{background:#cce5ff;color:#004085}.bg-red{background:#f8d7da;color:#721c24}
+.bg-grey{background:#e2e3e5;color:#383d41}.bg-purple{background:#e2d9f3;color:#4a235a}
+.bg-orange{background:#ffe5cc;color:#7a3b0a}.bg-teal{background:#d1ecf1;color:#0c5460}
+table{width:100%;border-collapse:collapse;font-size:0.86rem}
+thead th{background:#f5f9f5;color:#2d5a27;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;padding:8px 10px;text-align:left;border-bottom:2px solid #d0e8cc}
+tbody tr{border-bottom:1px solid #eee}
+tbody tr:hover{background:#fafff9}
+tbody td{padding:8px 10px;vertical-align:top}
+.nc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.sb input{flex:1;min-width:160px;padding:7px 12px;border:1px solid #ccc;border-radius:5px;font-size:0.88rem}
+.sb input:focus{outline:none;border-color:#3a7232;box-shadow:0 0 0 2px rgba(58,114,50,0.15)}
+.sb select{padding:7px 10px;border:1px solid #ccc;border-radius:5px;font-size:0.88rem}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-bottom:16px}
+.stat-card{background:white;border-radius:8px;padding:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.09);border-top:3px solid #3a7232}
+.stat-card .num{font-size:1.8rem;font-weight:700;color:#2d5a27}
+.stat-card .lbl{font-size:0.72rem;color:#666;margin-top:2px}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:0.84rem}
+.bar-name{width:180px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-wrap{flex:1;background:#eee;border-radius:4px;height:7px}
+.bar{height:7px;border-radius:4px;background:#3a7232;transition:width 0.3s}
+.bar-count{width:28px;text-align:right;font-weight:600;color:#2d5a27;font-size:0.8rem}
+.ic{border:1px solid #ddebd8;border-radius:8px;margin-bottom:8px;overflow:hidden;transition:box-shadow 0.15s}
+.ic:hover{box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.ic-h{padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;background:white;user-select:none}
+.ic-h strong{font-size:0.95rem}
+.ic-h .meta{color:#777;font-size:0.8rem}
+.spacer{flex:1}
+.chevron{color:#aaa;font-size:0.75rem;transition:transform 0.2s;flex-shrink:0}
+.ic.open .chevron{transform:rotate(180deg)}
+.ic-b{display:none;padding:14px 16px;border-top:1px solid #eee;background:#fafff9}
+.ic.open .ic-b{display:block}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-bottom:12px;font-size:0.84rem}
+.di label{font-size:0.72rem;text-transform:uppercase;color:#888;font-weight:700;display:block;margin-bottom:2px}
+.di p{color:#333}
+.ns label{font-size:0.72rem;text-transform:uppercase;color:#2d5a27;font-weight:700;display:block;margin-bottom:4px}
+.ns textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:5px;padding:8px 10px;font-size:0.88rem;font-family:Arial,sans-serif;resize:vertical}
+.ns textarea:focus{outline:none;border-color:#3a7232;box-shadow:0 0 0 2px rgba(58,114,50,0.15)}
+.si{font-size:0.78rem;color:#3a7232;margin-left:8px;opacity:0;transition:opacity 0.3s}
+.si.show{opacity:1}
+.jc{border:1px solid #ddebd8;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.jc-h{padding:12px 14px;background:white;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;user-select:none}
+.jc.open .jc-h{background:#f5faf3}
+.jc-b{display:none;padding:16px;border-top:1px solid #eee;background:white}
+.jc.open .jc-b{display:block}
+.js{margin-bottom:12px}
+.js h4{font-size:0.73rem;text-transform:uppercase;color:#2d5a27;font-weight:700;margin-bottom:4px;letter-spacing:0.04em}
+.js p{font-size:0.88rem;color:#333;white-space:pre-line;line-height:1.5}
+.te{display:flex;gap:0;margin-bottom:0}
+.tdot-col{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0}
+.tdot{width:12px;height:12px;border-radius:50%;background:#3a7232;margin-top:16px;flex-shrink:0}
+.tline{flex:1;width:2px;background:#d0e8cc;margin-top:2px}
+.te:last-child .tline{display:none}
+.tc-wrap{flex:1;padding-bottom:14px}
+.tc{background:white;border:1px solid #ddebd8;border-radius:8px;overflow:hidden}
+.tc-h{padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;user-select:none}
+.tc.open .tc-h{background:#f5faf3}
+.tc-b{display:none;padding:14px;border-top:1px solid #eee}
+.tc.open .tc-b{display:block}
+.dr{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.dr:last-child{border-bottom:none}
+.dck{margin-top:3px;cursor:pointer;width:16px;height:16px;flex-shrink:0;accent-color:#3a7232}
+.dd strong{text-decoration:line-through;color:#aaa}
+.empty-state{text-align:center;padding:40px 20px;color:#aaa}
+.empty-state .icon{font-size:2.2rem;margin-bottom:8px}
+.empty-state p{font-size:0.88rem}
+.so{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:flex-start;justify-content:center;padding-top:80px}
+.so.open{display:flex}
+.sb2{background:white;border-radius:10px;width:90%;max-width:580px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+.si2{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid #eee}
+.si2 input{flex:1;border:none;font-size:1rem;outline:none;font-family:Arial,sans-serif}
+.sr{max-height:420px;overflow-y:auto;padding:8px 0}
+.sg{font-size:0.72rem;text-transform:uppercase;font-weight:700;color:#888;padding:8px 16px 4px;letter-spacing:0.05em}
+.sri{padding:10px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.sri:hover{background:#f5f9f5}
+.sri strong{font-size:0.9rem;color:#222}
+.sri span{font-size:0.78rem;color:#888}
+.snr{padding:24px;text-align:center;color:#aaa;font-size:0.9rem}
+@media(max-width:600px){main{padding:12px}.form-row{flex-direction:column}header h1{font-size:1.1rem}nav button{padding:9px 10px;font-size:0.8rem}.bar-name{width:120px}}
+</style>
+</head>
+<body>
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>🌿 Voshaar Portfolio</h1><span>Outdoorsports &amp; Guiding · Persoonlijk leerlogboek</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="openSearch()">🔍 Zoeken</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer">⬆ Import<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard',this)">📊 Overzicht</button>
+  <button onclick="showTab('skills',this)">🎯 Skills</button>
+  <button onclick="showTab('flora',this)">🌿 Flora &amp; Fauna</button>
+  <button onclick="showTab('trainingsleer',this)">💪 Trainingsleer</button>
+  <button onclick="showTab('hikes',this)">🥾 Hikes</button>
+  <button onclick="showTab('logboek',this)">📓 Logboek</button>
+  <button onclick="showTab('stages',this)">🏕 Stage</button>
+  <button onclick="showTab('contacten',this)">👥 Contacten</button>
+  <button onclick="showTab('boeken',this)">📚 Boeken &amp; Bronnen</button>
+  <button onclick="showTab('dagboek',this)">📔 Groeidagboek</button>
+  <button onclick="showTab('certs',this)">🏅 Certificaten</button>
+  <button onclick="showTab('ervaringen',this)">📅 Ervaringen</button>
+  <button onclick="showTab('doelen',this)">🎯 Doelen</button>
+</nav>
+
+<main>
+
+<div id="tab-dashboard" class="tab-panel active">
+  <div id="stat-grid" class="stat-grid"></div>
+  <div class="charts-grid" id="charts-grid"></div>
+</div>
+
+<div id="tab-skills" class="tab-panel">
+  <div class="card"><h2>Skill toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Skill</label><input id="s-skill" placeholder="bijv. Toprope klimmen..."></div>
+      <div class="fg"><label>Module</label><select id="s-module"><option value="">Kies module</option><option>HS: Hike &amp; Survival</option><option>WW: Wild Water</option><option>KLT: Klimmen &amp; Touwtechnieken</option><option>NW: Nature &amp; Wildlife</option><option>MFA/WFA: First Aid</option><option>CT: Coaching &amp; Training</option><option>LCST: Loop/Conditie/Survivalrun</option><option>MLO: Marketing, Logistiek &amp; Org.</option><option>WG: Wilderness Guide</option><option>RES: Rescue</option><option>RB: Recreatieve Buitensport</option><option>Stage</option><option>Overig</option></select></div>
+      <div class="fg"><label>Jaar</label><select id="s-year"><option value="1">Jaar 1</option><option value="2">Jaar 2</option><option value="3">Jaar 3</option></select></div>
+      <div class="fg"><label>Niveau</label><select id="s-level"><option>Bezig met leren</option><option>Basiskennis</option><option>Gevorderd</option><option>Beheerst</option></select></div>
+      <div class="fg"><label>Datum</label><input id="s-date" type="date"></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Notities</label><textarea id="s-notes" placeholder="Wat heb je geleerd?"></textarea></div></div>
+    <button class="btn" onclick="addSkill()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="ss-q" placeholder="Zoeken..." oninput="renderSkills()"><select id="ss-mod" onchange="renderSkills()"><option value="">Alle modules</option><option>HS: Hike &amp; Survival</option><option>WW: Wild Water</option><option>KLT: Klimmen &amp; Touwtechnieken</option><option>NW: Nature &amp; Wildlife</option><option>MFA/WFA: First Aid</option><option>CT: Coaching &amp; Training</option><option>LCST: Loop/Conditie/Survivalrun</option><option>MLO: Marketing, Logistiek &amp; Org.</option><option>WG: Wilderness Guide</option><option>RES: Rescue</option><option>RB: Recreatieve Buitensport</option><option>Stage</option></select><select id="ss-lvl" onchange="renderSkills()"><option value="">Alle niveaus</option><option>Bezig met leren</option><option>Basiskennis</option><option>Gevorderd</option><option>Beheerst</option></select></div>
+    <div id="skills-wrap"><div class="empty-state"><div class="icon">🎯</div><p>Nog geen skills.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-flora" class="tab-panel">
+  <div class="card"><h2>Flora of fauna toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Nederlandse naam</label><input id="f-nl" placeholder="bijv. Gewone vos..."></div>
+      <div class="fg grow"><label>Latijnse naam</label><input id="f-lat" placeholder="bijv. Vulpes vulpes"></div>
+      <div class="fg"><label>Type</label><select id="f-type"><option>Plant</option><option>Boom / struik</option><option>Paddenstoel / schimmel</option><option>Vogel</option><option>Zoogdier</option><option>Reptielen / amfibieën</option><option>Insect / spin</option><option>Vis</option><option>Overig</option></select></div>
+      <div class="fg"><label>Status</label><select id="f-status"><option>Wil leren</option><option>Bezig</option><option>Ken ik</option></select></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Habitat</label><input id="f-habitat" placeholder="bijv. Loofbos, Heidevelden..."></div><div class="fg"><label>Datum</label><input id="f-date" type="date"></div></div>
+    <div class="form-row"><div class="fg grow"><label>Notities</label><textarea id="f-notes" placeholder="Herkenningskenmerken, eetbaar/giftig, gedrag..."></textarea></div></div>
+    <button class="btn" onclick="addFlora()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="fs-q" placeholder="Zoeken..." oninput="renderFlora()"><select id="fs-type" onchange="renderFlora()"><option value="">Alle typen</option><option>Plant</option><option>Boom / struik</option><option>Paddenstoel / schimmel</option><option>Vogel</option><option>Zoogdier</option><option>Reptielen / amfibieën</option><option>Insect / spin</option><option>Vis</option></select><select id="fs-status" onchange="renderFlora()"><option value="">Alle statussen</option><option>Wil leren</option><option>Bezig</option><option>Ken ik</option></select></div>
+    <div id="flora-wrap"><div class="empty-state"><div class="icon">🌿</div><p>Nog geen flora/fauna.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-trainingsleer" class="tab-panel">
+  <div class="card"><h2>Concept toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Concept / onderwerp</label><input id="t-topic" placeholder="bijv. Supercompensatie, VO2max..."></div>
+      <div class="fg"><label>Categorie</label><select id="t-cat"><option>Energiesystemen</option><option>Trainingsprincipes</option><option>Periodisering</option><option>Belasting &amp; herstel</option><option>Bewegingsleer / biomechanica</option><option>Fysiologie</option><option>Didactiek &amp; instructie</option><option>Groepsdynamica</option><option>Motorisch leren</option><option>Conditie &amp; capaciteiten</option><option>Voeding &amp; hydratatie</option><option>Overig</option></select></div>
+      <div class="fg"><label>Niveau</label><select id="t-level"><option>Bezig met leren</option><option>Basiskennis</option><option>Gevorderd</option><option>Beheerst</option></select></div>
+      <div class="fg"><label>Datum</label><input id="t-date" type="date"></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Uitleg / notities</label><textarea id="t-notes" placeholder="Beschrijf het concept, formules, voorbeelden..."></textarea></div></div>
+    <button class="btn" onclick="addTraining()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="ts-q" placeholder="Zoeken..." oninput="renderTraining()"><select id="ts-cat" onchange="renderTraining()"><option value="">Alle categorieën</option><option>Energiesystemen</option><option>Trainingsprincipes</option><option>Periodisering</option><option>Belasting &amp; herstel</option><option>Bewegingsleer / biomechanica</option><option>Fysiologie</option><option>Didactiek &amp; instructie</option><option>Groepsdynamica</option><option>Motorisch leren</option></select></div>
+    <div id="training-wrap"><div class="empty-state"><div class="icon">💪</div><p>Nog geen trainingsleer.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-hikes" class="tab-panel">
+  <div class="card"><h2>Hike toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Naam / route</label><input id="h-name" placeholder="bijv. Pieterpad etappe 3..."></div>
+      <div class="fg grow"><label>Locatie</label><input id="h-location" placeholder="bijv. Ardennen, Veluwe..."></div>
+      <div class="fg"><label>Datum</label><input id="h-date" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Afstand (km)</label><input id="h-dist" type="number" min="0" step="0.1"></div>
+      <div class="fg"><label>Duur</label><input id="h-dur" placeholder="bijv. 5u30"></div>
+      <div class="fg"><label>Hoogteverschil (m)</label><input id="h-elev" type="number" min="0"></div>
+      <div class="fg"><label>Solo of groep</label><select id="h-solo"><option>Solo</option><option>Met vrienden</option><option>Met familie</option><option>Groep (overig)</option></select></div>
+      <div class="fg"><label>Terrein</label><select id="h-terrain"><option value="">—</option><option>Bos</option><option>Heide</option><option>Bergen</option><option>Kust</option><option>Rivierengebied</option><option>Gemengd</option><option>Overig</option></select></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Omstandigheden / weer</label><input id="h-cond" placeholder="bijv. Nat, koud..."></div></div>
+    <div class="form-row"><div class="fg grow"><label>Reflectie / notities</label><textarea id="h-notes"></textarea></div></div>
+    <button class="btn" onclick="addHike()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="hs-q" placeholder="Zoeken..." oninput="renderHikes()"><select id="hs-terrain" onchange="renderHikes()"><option value="">Alle terreinen</option><option>Bos</option><option>Heide</option><option>Bergen</option><option>Kust</option><option>Rivierengebied</option><option>Gemengd</option></select></div>
+    <div id="hikes-stats" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap"></div>
+    <div id="hikes-wrap"><div class="empty-state"><div class="icon">🥾</div><p>Nog geen hikes.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-logboek" class="tab-panel">
+  <div class="card"><h2>Week toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Titel</label><input id="lb-title" placeholder="bijv. Survival week Ardennen..."></div>
+      <div class="fg"><label>Type week</label><select id="lb-type"><option>Hike &amp; Survival week</option><option>Klimweek - Frankrijk</option><option>Kajak week - Frankrijk</option><option>Wildernis week</option><option>Alpen / Bergen week</option><option>Stage week</option><option>Overig</option></select></div>
+      <div class="fg"><label>Jaar</label><select id="lb-year"><option value="1">Jaar 1</option><option value="2">Jaar 2</option><option value="3">Jaar 3</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="fg grow"><label>Locatie</label><input id="lb-loc" placeholder="bijv. Ardennen..."></div>
+      <div class="fg"><label>Van</label><input id="lb-from" type="date"></div>
+      <div class="fg"><label>Tot</label><input id="lb-to" type="date"></div>
+      <div class="fg"><label>Weer</label><input id="lb-weather" placeholder="bijv. Koud, wisselvallig..."></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Activiteiten &amp; dagverslag</label><textarea id="lb-act" style="min-height:90px"></textarea></div></div>
+    <div class="form-row"><div class="fg grow"><label>Skills geoefend</label><textarea id="lb-skills"></textarea></div><div class="fg grow"><label>Hoogtepunten</label><textarea id="lb-high"></textarea></div></div>
+    <div class="form-row"><div class="fg grow"><label>Persoonlijke reflectie</label><textarea id="lb-refl"></textarea></div></div>
+    <div class="form-row"><div class="fg"><label>Beoordeling</label><input id="lb-grade" placeholder="bijv. 7.5..."></div></div>
+    <button class="btn" onclick="addLogboek()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="ls-q" placeholder="Zoeken..." oninput="renderLogboek()"><select id="ls-type" onchange="renderLogboek()"><option value="">Alle types</option><option>Hike &amp; Survival week</option><option>Klimweek - Frankrijk</option><option>Kajak week - Frankrijk</option><option>Wildernis week</option><option>Alpen / Bergen week</option></select></div>
+    <div id="logboek-wrap"><div class="empty-state"><div class="icon">📓</div><p>Nog geen weekverslagen.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-stages" class="tab-panel">
+  <div class="card"><h2>Stage toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Organisatie</label><input id="st-org" placeholder="bijv. Scouting Nederland..."></div><div class="fg grow"><label>Locatie</label><input id="st-loc"></div></div>
+    <div class="form-row"><div class="fg"><label>Van</label><input id="st-from" type="date"></div><div class="fg"><label>Tot</label><input id="st-to" type="date"></div><div class="fg"><label>Jaar</label><select id="st-year"><option value="1">Jaar 1</option><option value="2">Jaar 2</option><option value="3">Jaar 3</option></select></div><div class="fg grow"><label>Begeleider</label><input id="st-sup"></div></div>
+    <div class="form-row"><div class="fg grow"><label>Activiteiten &amp; taken</label><textarea id="st-act"></textarea></div></div>
+    <div class="form-row"><div class="fg grow"><label>Wat heb je geleerd?</label><textarea id="st-learn"></textarea></div><div class="fg grow"><label>Uitdagingen</label><textarea id="st-chal"></textarea></div></div>
+    <div class="form-row"><div class="fg grow"><label>Persoonlijke reflectie</label><textarea id="st-refl"></textarea></div></div>
+    <div class="form-row"><div class="fg"><label>Beoordeling</label><input id="st-grade"></div></div>
+    <button class="btn" onclick="addStage()">+ Toevoegen</button>
+  </div>
+  <div class="card"><div class="sb"><input id="sts-q" placeholder="Zoeken..." oninput="renderStages()"></div><div id="stages-wrap"><div class="empty-state"><div class="icon">🏕</div><p>Nog geen stages.</p></div></div></div>
+</div>
+
+<div id="tab-contacten" class="tab-panel">
+  <div class="card"><h2>Contact toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Naam</label><input id="c-name"></div><div class="fg grow"><label>Organisatie</label><input id="c-org"></div><div class="fg grow"><label>Functie</label><input id="c-role"></div></div>
+    <div class="form-row"><div class="fg"><label>Hoe ontmoet</label><select id="c-how"><option>Voshaar / opleiding</option><option>Stage</option><option>Evenement / cursus</option><option>Online</option><option>Anders</option></select></div><div class="fg"><label>Datum</label><input id="c-date" type="date"></div><div class="fg grow"><label>Contact info</label><input id="c-contact" placeholder="Email, telefoon..."></div></div>
+    <div class="form-row"><div class="fg grow"><label>Notities</label><textarea id="c-notes"></textarea></div></div>
+    <button class="btn" onclick="addContact()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="cs-q" placeholder="Zoeken..." oninput="renderContacts()"><select id="cs-how" onchange="renderContacts()"><option value="">Alle categorieën</option><option>Voshaar / opleiding</option><option>Stage</option><option>Evenement / cursus</option><option>Online</option></select></div>
+    <p style="font-size:0.82rem;color:#888;margin-bottom:10px">Klik op een contact om notities te bewerken.</p>
+    <div id="contacts-wrap"><div class="empty-state"><div class="icon">👥</div><p>Nog geen contacten.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-boeken" class="tab-panel">
+  <div class="card"><h2>Bron toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Titel</label><input id="b-title"></div><div class="fg grow"><label>Auteur / Maker</label><input id="b-author"></div></div>
+    <div class="form-row"><div class="fg"><label>Type</label><select id="b-type"><option>Boek</option><option>YouTube kanaal</option><option>Website / blog</option><option>Podcast</option><option>Cursus / workshop</option><option>Artikel</option><option>App</option><option>Overig</option></select></div><div class="fg"><label>Categorie</label><select id="b-cat"><option>Hike &amp; Survival</option><option>Klimmen</option><option>Kayak / Water</option><option>Flora &amp; Fauna</option><option>Trainingsleer</option><option>EHBO / First Aid</option><option>Wilderness</option><option>Didactiek</option><option>Navigatie</option><option>Overig</option></select></div><div class="fg"><label>Status</label><select id="b-status"><option>Wil lezen / bekijken</option><option>Bezig</option><option>Klaar</option><option>Gepauzeerd</option></select></div><div class="fg grow"><label>Link</label><input id="b-link" placeholder="https://..."></div></div>
+    <div class="form-row"><div class="fg grow"><label>Beschrijving</label><textarea id="b-desc"></textarea></div></div>
+    <button class="btn" onclick="addBoek()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb"><input id="bs-q" placeholder="Zoeken..." oninput="renderBoeken()"><select id="bs-type" onchange="renderBoeken()"><option value="">Alle types</option><option>Boek</option><option>YouTube kanaal</option><option>Website / blog</option><option>Podcast</option><option>Cursus / workshop</option><option>Artikel</option><option>App</option></select><select id="bs-status" onchange="renderBoeken()"><option value="">Alle statussen</option><option>Wil lezen / bekijken</option><option>Bezig</option><option>Klaar</option><option>Gepauzeerd</option></select></div>
+    <p style="font-size:0.82rem;color:#888;margin-bottom:10px">Klik op een boek om aantekeningen te schrijven.</p>
+    <div id="boeken-wrap"><div class="empty-state"><div class="icon">📚</div><p>Nog geen boeken of bronnen.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-dagboek" class="tab-panel">
+  <div class="card"><h2>Entry toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Titel (optioneel)</label><input id="dg-title"></div><div class="fg"><label>Datum</label><input id="dg-date" type="date"></div><div class="fg"><label>Jaar</label><select id="dg-year"><option value="1">Jaar 1</option><option value="2">Jaar 2</option><option value="3">Jaar 3</option></select></div><div class="fg"><label>Stemming</label><select id="dg-mood"><option>😊 Energiek</option><option>😌 Neutraal</option><option>😴 Moe</option><option>😤 Gefrustreerd</option><option>🤩 Trots</option><option>😟 Onzeker</option></select></div></div>
+    <div class="form-row"><div class="fg grow"><label>Schrijf hier...</label><textarea id="dg-text" style="min-height:100px"></textarea></div></div>
+    <button class="btn" onclick="addDagboek()">+ Toevoegen</button>
+  </div>
+  <div class="card"><div class="sb"><input id="dgs-q" placeholder="Zoeken..." oninput="renderDagboek()"></div><div id="dagboek-wrap"><div class="empty-state"><div class="icon">📔</div><p>Nog geen entries.</p></div></div></div>
+</div>
+
+<div id="tab-certs" class="tab-panel">
+  <div class="card"><h2>Certificaat toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Naam</label><input id="cert-name"></div><div class="fg grow"><label>Uitgegeven door</label><input id="cert-issuer"></div></div>
+    <div class="form-row"><div class="fg"><label>Datum behaald</label><input id="cert-date" type="date"></div><div class="fg"><label>Geldig tot</label><input id="cert-expiry" type="date"></div><div class="fg"><label>Jaar</label><select id="cert-year"><option value="1">Jaar 1</option><option value="2">Jaar 2</option><option value="3">Jaar 3</option></select></div></div>
+    <div class="form-row"><div class="fg grow"><label>Notities</label><textarea id="cert-notes"></textarea></div></div>
+    <button class="btn" onclick="addCert()">+ Toevoegen</button>
+  </div>
+  <div class="card"><div id="certs-wrap"><div class="empty-state"><div class="icon">🏅</div><p>Nog geen certificaten.</p></div></div></div>
+</div>
+
+<div id="tab-ervaringen" class="tab-panel">
+  <div class="card"><h2>Ervaring toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Activiteit</label><input id="e-act"></div><div class="fg grow"><label>Locatie</label><input id="e-loc"></div></div>
+    <div class="form-row"><div class="fg"><label>Datum</label><input id="e-date" type="date"></div><div class="fg"><label>Rol</label><select id="e-role"><option>Deelnemer</option><option>Assistent instructeur</option><option>Instructeur</option><option>Stagiair</option><option>Organisator</option><option>Gids</option></select></div><div class="fg"><label>Module</label><select id="e-mod"><option value="">Geen / overig</option><option>HS: Hike &amp; Survival</option><option>WW: Wild Water</option><option>KLT: Klimmen &amp; Touwtechnieken</option><option>NW: Nature &amp; Wildlife</option><option>MFA/WFA: First Aid</option><option>CT: Coaching &amp; Training</option><option>MLO: Marketing, Logistiek &amp; Org.</option><option>WG: Wilderness Guide</option><option>Stage</option></select></div></div>
+    <div class="form-row"><div class="fg grow"><label>Notities</label><textarea id="e-notes"></textarea></div></div>
+    <button class="btn" onclick="addErvaring()">+ Toevoegen</button>
+  </div>
+  <div class="card"><div class="sb"><input id="es-q" placeholder="Zoeken..." oninput="renderErvaringen()"></div><div id="ervaringen-wrap"><div class="empty-state"><div class="icon">📅</div><p>Nog geen ervaringen.</p></div></div></div>
+</div>
+
+<div id="tab-doelen" class="tab-panel">
+  <div class="card"><h2>Doel toevoegen</h2>
+    <div class="form-row"><div class="fg grow"><label>Doel</label><input id="d-doel"></div><div class="fg"><label>Categorie</label><select id="d-cat"><option>Technische skill</option><option>Certificaat / diploma</option><option>Flora &amp; Fauna</option><option>Trainingsleer</option><option>Stage</option><option>Persoonlijke ontwikkeling</option><option>Conditie / fysiek</option><option>Overig</option></select></div><div class="fg"><label>Deadline</label><input id="d-deadline" type="date"></div></div>
+    <div class="form-row"><div class="fg grow"><label>Plan van aanpak</label><textarea id="d-notes"></textarea></div></div>
+    <button class="btn" onclick="addDoel()">+ Toevoegen</button>
+  </div>
+  <div class="card"><div id="doelen-wrap"><div class="empty-state"><div class="icon">🎯</div><p>Nog geen doelen.</p></div></div></div>
+</div>
+
+</main>
+
+<div id="so" class="so" onclick="closeSO(event)">
+  <div class="sb2">
+    <div class="si2"><span style="font-size:1.1rem">🔍</span><input id="gsi" placeholder="Zoek in alles... (Esc om te sluiten)" oninput="doSearch()" autocomplete="off"><button class="btn btn-sm btn-secondary" onclick="closeSO2()">✕</button></div>
+    <div id="sr" class="sr"><div class="snr">Begin met typen...</div></div>
+  </div>
+</div>
+
+<script>
+const SK='voshaar_v3';
+let data={skills:[],flora:[],trainingsleer:[],hikes:[],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
+const SEED={skills:[],flora:[],trainingsleer:[],hikes:[],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
+
+function save(){localStorage.setItem(SK,JSON.stringify(data));}
+function load(){
+  const r=localStorage.getItem(SK);
+  if(r){try{const p=JSON.parse(r);for(const k of Object.keys(data))if(p[k])data[k]=p[k];}catch(e){}}
+  let ch=false;
+  for(const k of Object.keys(SEED)){if(!data[k])data[k]=[];for(const e of(SEED[k]||[])){if(!data[k].find(x=>x.id===e.id)){data[k].push(e);ch=true;}}}
+  if(ch)save();
+}
+load();
+
+function showTab(tab,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='dashboard')renderDashboard();
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function today(){return new Date().toISOString().split('T')[0];}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function q(id){return document.getElementById(id);}
+function val(id){const e=q(id);return e?e.value.trim():'';}
+function clr(...ids){ids.forEach(id=>{const e=q(id);if(e)e.value='';});}
+
+const MC={'HS':'bg-green','WW':'bg-blue','KLT':'bg-orange','NW':'bg-green','MFA':'bg-red','CT':'bg-purple','LCST':'bg-orange','MLO':'bg-grey','WG':'bg-green','RES':'bg-red','RB':'bg-blue','Stage':'bg-purple'};
+function mBadge(m){if(!m)return'';const p=m.split(':')[0].trim();return`<span class="badge ${MC[p]||'bg-grey'}">${esc(m)}</span>`;}
+function lBadge(l){const m={'Bezig met leren':'bg-yellow','Basiskennis':'bg-blue','Gevorderd':'bg-green','Beheerst':'bg-purple'};return`<span class="badge ${m[l]||'bg-grey'}">${esc(l)}</span>`;}
+function sBadge(s){const m={'Wil leren':'bg-yellow','Bezig':'bg-blue','Ken ik':'bg-green','Wil lezen / bekijken':'bg-yellow','Klaar':'bg-green','Gepauzeerd':'bg-grey'};return`<span class="badge ${m[s]||'bg-grey'}">${esc(s)}</span>`;}
+const BTC={'Boek':'bg-purple','YouTube kanaal':'bg-red','Website / blog':'bg-teal','Podcast':'bg-orange','Cursus / workshop':'bg-blue','Artikel':'bg-grey','App':'bg-green'};
+const LBC={'Hike & Survival week':'bg-green','Klimweek - Frankrijk':'bg-orange','Kajak week - Frankrijk':'bg-blue','Wildernis week':'bg-teal','Alpen / Bergen week':'bg-purple','Stage week':'bg-grey'};
+
+function del(col,id,fn){if(!confirm('Verwijderen?'))return;data[col]=data[col].filter(r=>r.id!==id);save();fn();if(q('tab-dashboard').classList.contains('active'))renderDashboard();}
+function toggleIC(el){el.closest('.ic').classList.toggle('open');}
+function toggleJC(el){el.closest('.jc').classList.toggle('open');}
+function toggleTC(el){el.closest('.tc').classList.toggle('open');}
+function saveIL(col,id,field,v){const item=data[col].find(r=>r.id===id);if(item){item[field]=v;save();showSI(id);}}
+function showSI(id){const el=document.querySelector(`[data-si="${id}"]`);if(!el)return;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1500);}
+
+function addSkill(){
+  const s=val('s-skill');if(!s){alert('Vul een skill in.');return;}
+  data.skills.push({id:uid(),skill:s,module:val('s-module'),year:val('s-year'),level:val('s-level'),date:val('s-date')||today(),notes:val('s-notes')});
+  save();clr('s-skill','s-notes');renderSkills();
+}
+function renderSkills(){
+  const q_=val('ss-q').toLowerCase(),fm=val('ss-mod'),fl=val('ss-lvl');
+  let r=data.skills.filter(x=>{if(fm&&x.module!==fm)return false;if(fl&&x.level!==fl)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>b.date.localeCompare(a.date));
+  const w=q('skills-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🎯</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<table><thead><tr><th>Skill</th><th>Module</th><th>Jaar</th><th>Niveau</th><th>Datum</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.skill)}</strong></td><td>${mBadge(x.module)}</td><td>${esc(x.year)}</td><td>${lBadge(x.level)}</td><td>${esc(x.date)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('skills','${x.id}',renderSkills)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addFlora(){
+  const n=val('f-nl');if(!n){alert('Vul een naam in.');return;}
+  data.flora.push({id:uid(),nl:n,lat:val('f-lat'),type:val('f-type'),status:val('f-status'),habitat:val('f-habitat'),date:val('f-date')||today(),notes:val('f-notes')});
+  save();clr('f-nl','f-lat','f-habitat','f-notes');renderFlora();
+}
+function renderFlora(){
+  const q_=val('fs-q').toLowerCase(),ft=val('fs-type'),fs_=val('fs-status');
+  let r=data.flora.filter(x=>{if(ft&&x.type!==ft)return false;if(fs_&&x.status!==fs_)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>a.nl.localeCompare(b.nl));
+  const w=q('flora-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🌿</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<table><thead><tr><th>Naam (NL)</th><th>Latijn</th><th>Type</th><th>Status</th><th>Habitat</th><th>Datum</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.nl)}</strong></td><td><em>${esc(x.lat)}</em></td><td>${esc(x.type)}</td><td>${sBadge(x.status)}</td><td>${esc(x.habitat)}</td><td>${esc(x.date)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('flora','${x.id}',renderFlora)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addTraining(){
+  const t=val('t-topic');if(!t){alert('Vul een onderwerp in.');return;}
+  data.trainingsleer.push({id:uid(),topic:t,category:val('t-cat'),level:val('t-level'),date:val('t-date')||today(),notes:val('t-notes')});
+  save();clr('t-topic','t-notes');renderTraining();
+}
+function renderTraining(){
+  const q_=val('ts-q').toLowerCase(),fc=val('ts-cat');
+  let r=data.trainingsleer.filter(x=>{if(fc&&x.category!==fc)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>b.date.localeCompare(a.date));
+  const w=q('training-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">💪</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<table><thead><tr><th>Concept</th><th>Categorie</th><th>Niveau</th><th>Datum</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.topic)}</strong></td><td><span class="badge bg-blue">${esc(x.category)}</span></td><td>${lBadge(x.level)}</td><td>${esc(x.date)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('trainingsleer','${x.id}',renderTraining)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addHike(){
+  const n=val('h-name');if(!n){alert('Vul een naam in.');return;}
+  data.hikes.push({id:uid(),name:n,location:val('h-location'),date:val('h-date')||today(),distance:val('h-dist'),duration:val('h-dur'),elevation:val('h-elev'),solo:val('h-solo'),terrain:val('h-terrain'),conditions:val('h-cond'),notes:val('h-notes')});
+  save();clr('h-name','h-location','h-dist','h-dur','h-elev','h-cond','h-notes');renderHikes();
+}
+function renderHikes(){
+  const q_=val('hs-q').toLowerCase(),ft=val('hs-terrain');
+  let r=data.hikes.filter(x=>{if(ft&&x.terrain!==ft)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>b.date.localeCompare(a.date));
+  const km=r.reduce((s,x)=>s+(parseFloat(x.distance)||0),0);
+  q('hikes-stats').innerHTML=r.length?`<div class="stat-card" style="padding:8px 14px"><div class="num" style="font-size:1.3rem">${r.length}</div><div class="lbl">Hikes</div></div><div class="stat-card" style="padding:8px 14px"><div class="num" style="font-size:1.3rem">${km.toFixed(0)}</div><div class="lbl">km totaal</div></div>`:'';
+  const w=q('hikes-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🥾</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<table><thead><tr><th>Route</th><th>Locatie</th><th>Datum</th><th>Afstand</th><th>Duur</th><th>Terrein</th><th>Solo/Groep</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.location)}</td><td>${esc(x.date)}</td><td>${x.distance?esc(x.distance)+' km':'—'}</td><td>${esc(x.duration)||'—'}</td><td>${esc(x.terrain)||'—'}</td><td>${esc(x.solo)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('hikes','${x.id}',renderHikes)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addLogboek(){
+  const t=val('lb-title');if(!t){alert('Vul een titel in.');return;}
+  data.logboek.push({id:uid(),title:t,type:val('lb-type'),year:val('lb-year'),location:val('lb-loc'),from:val('lb-from'),to:val('lb-to'),weather:val('lb-weather'),activities:val('lb-act'),skills:val('lb-skills'),highlights:val('lb-high'),reflection:val('lb-refl'),grade:val('lb-grade')});
+  save();clr('lb-title','lb-loc','lb-weather','lb-act','lb-skills','lb-high','lb-refl','lb-grade');renderLogboek();
+}
+function renderLogboek(){
+  const q_=val('ls-q').toLowerCase(),ft=val('ls-type');
+  let r=data.logboek.filter(x=>{if(ft&&x.type!==ft)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+  const w=q('logboek-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">📓</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=r.map(x=>`<div class="jc"><div class="jc-h" onclick="toggleJC(this)"><strong>${esc(x.title)}</strong><span class="badge ${LBC[x.type]||'bg-grey'}">${esc(x.type)}</span><span class="badge bg-grey">Jaar ${esc(x.year)}</span>${x.from?`<span style="font-size:0.8rem;color:#777">📅 ${esc(x.from)}${x.to?' → '+esc(x.to):''}</span>`:''}${x.location?`<span style="font-size:0.8rem;color:#777">📍 ${esc(x.location)}</span>`:''}${x.grade?`<span class="badge bg-green">⭐ ${esc(x.grade)}</span>`:''}<span class="spacer"></span><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();del('logboek','${x.id}',renderLogboek)" style="margin-right:6px">✕</button><span class="chevron">▼</span></div><div class="jc-b">${x.weather?`<div class="js"><h4>Weersomstandigheden</h4><p>${esc(x.weather)}</p></div>`:''} ${x.activities?`<div class="js"><h4>Activiteiten &amp; dagverslag</h4><p>${esc(x.activities)}</p></div>`:''} ${x.skills?`<div class="js"><h4>Skills geoefend</h4><p>${esc(x.skills)}</p></div>`:''} ${x.highlights?`<div class="js"><h4>Hoogtepunten</h4><p>${esc(x.highlights)}</p></div>`:''} ${x.reflection?`<div class="js"><h4>Persoonlijke reflectie</h4><p>${esc(x.reflection)}</p></div>`:''}</div></div>`).join('');
+}
+
+function addStage(){
+  const o=val('st-org');if(!o){alert('Vul een organisatie in.');return;}
+  data.stages.push({id:uid(),org:o,location:val('st-loc'),from:val('st-from'),to:val('st-to'),year:val('st-year'),supervisor:val('st-sup'),activities:val('st-act'),learned:val('st-learn'),challenges:val('st-chal'),reflection:val('st-refl'),grade:val('st-grade')});
+  save();clr('st-org','st-loc','st-sup','st-act','st-learn','st-chal','st-refl','st-grade');renderStages();
+}
+function renderStages(){
+  const q_=val('sts-q').toLowerCase();
+  let r=data.stages.filter(x=>!q_||JSON.stringify(x).toLowerCase().includes(q_)).sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+  const w=q('stages-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🏕</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=r.map(x=>`<div class="jc"><div class="jc-h" onclick="toggleJC(this)"><strong>${esc(x.org)}</strong><span class="badge bg-purple">Jaar ${esc(x.year)}</span>${x.from?`<span style="font-size:0.8rem;color:#777">📅 ${esc(x.from)}${x.to?' → '+esc(x.to):''}</span>`:''}${x.location?`<span style="font-size:0.8rem;color:#777">📍 ${esc(x.location)}</span>`:''}${x.grade?`<span class="badge bg-green">⭐ ${esc(x.grade)}</span>`:''}<span class="spacer"></span><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();del('stages','${x.id}',renderStages)" style="margin-right:6px">✕</button><span class="chevron">▼</span></div><div class="jc-b">${x.supervisor?`<div class="js"><h4>Begeleider</h4><p>${esc(x.supervisor)}</p></div>`:''} ${x.activities?`<div class="js"><h4>Activiteiten &amp; taken</h4><p>${esc(x.activities)}</p></div>`:''} ${x.learned?`<div class="js"><h4>Wat heb je geleerd</h4><p>${esc(x.learned)}</p></div>`:''} ${x.challenges?`<div class="js"><h4>Uitdagingen</h4><p>${esc(x.challenges)}</p></div>`:''} ${x.reflection?`<div class="js"><h4>Persoonlijke reflectie</h4><p>${esc(x.reflection)}</p></div>`:''}</div></div>`).join('');
+}
+
+function addContact(){
+  const n=val('c-name');if(!n){alert('Vul een naam in.');return;}
+  data.contacten.push({id:uid(),name:n,org:val('c-org'),role:val('c-role'),how:val('c-how'),date:val('c-date')||today(),contact:val('c-contact'),notes:val('c-notes')});
+  save();clr('c-name','c-org','c-role','c-contact','c-notes');renderContacts();
+}
+function renderContacts(){
+  const q_=val('cs-q').toLowerCase(),fh=val('cs-how');
+  let r=data.contacten.filter(x=>{if(fh&&x.how!==fh)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>a.name.localeCompare(b.name));
+  const w=q('contacts-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">👥</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=r.map(x=>`<div class="ic"><div class="ic-h" onclick="toggleIC(this)"><strong>${esc(x.name)}</strong>${x.org?`<span class="badge bg-blue">${esc(x.org)}</span>`:''} ${x.role?`<span class="meta">${esc(x.role)}</span>`:''}<span class="badge bg-grey">${esc(x.how)}</span><span class="spacer"></span><span data-si="${x.id}" class="si">✓ Opgeslagen</span><span class="chevron">▼</span></div><div class="ic-b"><div class="dg">${x.date?`<div class="di"><label>Ontmoet op</label><p>${esc(x.date)}</p></div>`:''} ${x.contact?`<div class="di"><label>Contact info</label><p>${esc(x.contact)}</p></div>`:''}</div><div class="ns"><label>📝 Notities</label><textarea onclick="event.stopPropagation()" onblur="saveIL('contacten','${x.id}','notes',this.value)">${esc(x.notes)}</textarea></div><div style="margin-top:10px"><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();del('contacten','${x.id}',renderContacts)">✕ Verwijderen</button></div></div></div>`).join('');
+}
+
+function addBoek(){
+  const t=val('b-title');if(!t){alert('Vul een titel in.');return;}
+  data.boeken.push({id:uid(),title:t,author:val('b-author'),type:val('b-type'),category:val('b-cat'),status:val('b-status'),link:val('b-link'),description:val('b-desc'),notes:'',rating:''});
+  save();clr('b-title','b-author','b-link','b-desc');renderBoeken();
+}
+function renderBoeken(){
+  const q_=val('bs-q').toLowerCase(),ft=val('bs-type'),fs_=val('bs-status');
+  let r=data.boeken.filter(x=>{if(ft&&x.type!==ft)return false;if(fs_&&x.status!==fs_)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>a.title.localeCompare(b.title));
+  const w=q('boeken-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">📚</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=r.map(x=>`<div class="ic"><div class="ic-h" onclick="toggleIC(this)"><strong>${esc(x.title)}</strong>${x.author?`<span class="meta">— ${esc(x.author)}</span>`:''}<span class="badge ${BTC[x.type]||'bg-grey'}">${esc(x.type)}</span><span class="badge bg-blue">${esc(x.category)}</span>${sBadge(x.status)}${x.rating?`<span class="badge bg-yellow">${esc(x.rating)}</span>`:''}<span class="spacer"></span><span data-si="${x.id}" class="si">✓ Opgeslagen</span><span class="chevron">▼</span></div><div class="ic-b">${x.description?`<div style="margin-bottom:12px;font-size:0.86rem;color:#555">${esc(x.description)}</div>`:''}<div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap"><div><label style="font-size:0.72rem;text-transform:uppercase;color:#888;font-weight:700;display:block;margin-bottom:3px">Status</label><select onchange="saveIL('boeken','${x.id}','status',this.value);renderBoeken()" onclick="event.stopPropagation()" style="border:1px solid #ccc;border-radius:5px;padding:5px 8px;font-size:0.85rem"><option ${x.status==='Wil lezen / bekijken'?'selected':''}>Wil lezen / bekijken</option><option ${x.status==='Bezig'?'selected':''}>Bezig</option><option ${x.status==='Klaar'?'selected':''}>Klaar</option><option ${x.status==='Gepauzeerd'?'selected':''}>Gepauzeerd</option></select></div><div><label style="font-size:0.72rem;text-transform:uppercase;color:#888;font-weight:700;display:block;margin-bottom:3px">Beoordeling</label><input value="${esc(x.rating)}" placeholder="bijv. ★★★★☆" onclick="event.stopPropagation()" onblur="saveIL('boeken','${x.id}','rating',this.value)" style="border:1px solid #ccc;border-radius:5px;padding:5px 8px;font-size:0.85rem;width:160px"></div>${x.link?`<div><label style="font-size:0.72rem;text-transform:uppercase;color:#888;font-weight:700;display:block;margin-bottom:3px">Link</label><a href="${esc(x.link)}" target="_blank" style="font-size:0.85rem;color:#3a7232">${esc(x.link).slice(0,40)}${x.link.length>40?'...':''}</a></div>`:''}</div><div class="ns"><label>📝 Aantekeningen</label><textarea style="min-height:100px" onclick="event.stopPropagation()" onblur="saveIL('boeken','${x.id}','notes',this.value)" placeholder="Schrijf hier aantekeningen, quotes, samenvatting...">${esc(x.notes)}</textarea></div><div style="margin-top:10px"><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();del('boeken','${x.id}',renderBoeken)">✕ Verwijderen</button></div></div></div>`).join('');
+}
+
+function addDagboek(){
+  const t=val('dg-text');if(!t){alert('Schrijf iets!');return;}
+  data.dagboek.push({id:uid(),title:val('dg-title'),date:val('dg-date')||today(),year:val('dg-year'),mood:val('dg-mood'),text:t});
+  save();clr('dg-title','dg-text');renderDagboek();
+}
+function renderDagboek(){
+  const q_=val('dgs-q').toLowerCase();
+  let r=data.dagboek.filter(x=>!q_||JSON.stringify(x).toLowerCase().includes(q_)).sort((a,b)=>b.date.localeCompare(a.date));
+  const w=q('dagboek-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">📔</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<div style="padding-left:18px">${r.map(x=>`<div class="te"><div class="tdot-col"><div class="tdot"></div><div class="tline"></div></div><div class="tc-wrap"><div class="tc"><div class="tc-h" onclick="toggleTC(this)"><span style="font-size:1rem">${x.mood.split(' ')[0]}</span><strong>${x.title||x.date}</strong>${x.title?`<span style="font-size:0.8rem;color:#888">${esc(x.date)}</span>`:''}<span class="badge bg-grey">Jaar ${esc(x.year)}</span><span class="spacer"></span><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();del('dagboek','${x.id}',renderDagboek)" style="margin-right:6px">✕</button><span class="chevron">▼</span></div><div class="tc-b"><p style="white-space:pre-line;font-size:0.88rem;line-height:1.6">${esc(x.text)}</p></div></div></div></div>`).join('')}</div>`;
+}
+
+function addCert(){
+  const n=val('cert-name');if(!n){alert('Vul een naam in.');return;}
+  data.certs.push({id:uid(),name:n,issuer:val('cert-issuer'),date:val('cert-date')||today(),expiry:val('cert-expiry'),year:val('cert-year'),notes:val('cert-notes')});
+  save();clr('cert-name','cert-issuer','cert-notes');renderCerts();
+}
+function renderCerts(){
+  const w=q('certs-wrap');const r=[...data.certs].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🏅</div><p>Nog geen certificaten.</p></div>';return;}
+  const t=today();
+  w.innerHTML=`<table><thead><tr><th>Naam</th><th>Uitgegeven door</th><th>Jaar</th><th>Datum</th><th>Geldig tot</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>{const exp=x.expiry?`<span class="badge ${x.expiry<t?'bg-red':'bg-green'}">${esc(x.expiry)} ${x.expiry<t?'⚠':'✓'}</span>`:'<span style="color:#aaa">—</span>';return`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.issuer)}</td><td>${esc(x.year)}</td><td>${esc(x.date)}</td><td>${exp}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('certs','${x.id}',renderCerts)">✕</button></td></tr>`;}).join('')}</tbody></table>`;
+}
+
+function addErvaring(){
+  const a=val('e-act');if(!a){alert('Vul een activiteit in.');return;}
+  data.ervaringen.push({id:uid(),activity:a,location:val('e-loc'),date:val('e-date')||today(),role:val('e-role'),module:val('e-mod'),notes:val('e-notes')});
+  save();clr('e-act','e-loc','e-notes');renderErvaringen();
+}
+function renderErvaringen(){
+  const q_=val('es-q').toLowerCase();
+  let r=data.ervaringen.filter(x=>!q_||JSON.stringify(x).toLowerCase().includes(q_)).sort((a,b)=>b.date.localeCompare(a.date));
+  const w=q('ervaringen-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">📅</div><p>Geen resultaten.</p></div>';return;}
+  w.innerHTML=`<table><thead><tr><th>Activiteit</th><th>Locatie</th><th>Datum</th><th>Rol</th><th>Module</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.activity)}</strong></td><td>${esc(x.location)}</td><td>${esc(x.date)}</td><td>${esc(x.role)}</td><td>${mBadge(x.module)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('ervaringen','${x.id}',renderErvaringen)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addDoel(){
+  const d=val('d-doel');if(!d){alert('Vul een doel in.');return;}
+  data.doelen.push({id:uid(),doel:d,category:val('d-cat'),deadline:val('d-deadline'),status:'Bezig',notes:val('d-notes')});
+  save();clr('d-doel','d-deadline','d-notes');renderDoelen();
+}
+function toggleDoel(id){const item=data.doelen.find(x=>x.id===id);if(!item)return;item.status=item.status==='Behaald'?'Bezig':'Behaald';save();renderDoelen();}
+function renderDoelen(){
+  const w=q('doelen-wrap');
+  if(!data.doelen.length){w.innerHTML='<div class="empty-state"><div class="icon">🎯</div><p>Nog geen doelen.</p></div>';return;}
+  const open=data.doelen.filter(x=>x.status!=='Behaald').sort((a,b)=>(a.deadline||'z').localeCompare(b.deadline||'z'));
+  const done=data.doelen.filter(x=>x.status==='Behaald');
+  const t=today();
+  const rg=items=>items.map(d=>{const ov=d.deadline&&d.deadline<t&&d.status!=='Behaald';return`<div class="dr"><input type="checkbox" class="dck" ${d.status==='Behaald'?'checked':''} onchange="toggleDoel('${d.id}')"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="${d.status==='Behaald'?'dd':''}">${d.status==='Behaald'?'<strong>':''}${esc(d.doel)}${d.status==='Behaald'?'</strong>':''}</span><span class="badge bg-blue">${esc(d.category)}</span>${d.deadline?`<span class="badge ${ov?'bg-red':d.status==='Behaald'?'bg-green':'bg-yellow'}">${ov?'⚠ ':''}${esc(d.deadline)}</span>`:''}</div>${d.notes?`<p style="font-size:0.82rem;color:#666;margin-top:2px">${esc(d.notes)}</p>`:''}</div><button class="btn btn-sm btn-danger" onclick="del('doelen','${d.id}',renderDoelen)">✕</button></div>`;}).join('');
+  w.innerHTML=`${open.length?`<p style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:#2d5a27;margin-bottom:6px">Lopende doelen</p>${rg(open)}`:''}${done.length?`<p style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:#aaa;margin:14px 0 6px">Behaald ✓</p>${rg(done)}`:''}`;
+}
+
+function barChart(entries,color='#3a7232'){
+  if(!Object.keys(entries).length)return'<p style="color:#aaa;font-size:0.85rem">Nog leeg.</p>';
+  const max=Math.max(1,...Object.values(entries));
+  return Object.entries(entries).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><div class="bar-name" title="${esc(k)}">${esc(k)}</div><div class="bar-wrap"><div class="bar" style="width:${Math.round(v/max*100)}%;background:${color}"></div></div><div class="bar-count">${v}</div></div>`).join('');
+}
+function renderDashboard(){
+  const floraDone=data.flora.filter(f=>f.status==='Ken ik').length;
+  const km=data.hikes.reduce((s,r)=>s+(parseFloat(r.distance)||0),0);
+  const dOpen=data.doelen.filter(d=>d.status!=='Behaald').length;
+  q('stat-grid').innerHTML=[
+    [data.skills.length,'Skills'],[data.flora.length,'Flora & fauna'],[floraDone,'Flora gekend'],
+    [data.trainingsleer.length,'Trainingsleer'],[data.hikes.length,'Eigen hikes'],[Math.round(km),'km gehiked'],
+    [data.logboek.length,'Logboek weken'],[data.stages.length,'Stages'],[data.contacten.length,'Contacten'],
+    [data.boeken.length,'Boeken & bronnen'],[data.certs.length,'Certificaten'],[dOpen,'Open doelen'],
+  ].map(([n,l])=>`<div class="stat-card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+  const charts=[
+    ['Skills per module',()=>{const m={};data.skills.forEach(s=>m[s.module||'Overig']=(m[s.module||'Overig']||0)+1);return barChart(m);}],
+    ['Flora & Fauna',()=>{const m={'Wil leren':0,'Bezig':0,'Ken ik':0};data.flora.forEach(f=>m[f.status]=(m[f.status]||0)+1);return barChart(m,'#5cb85c');}],
+    ['Trainingsleer',()=>{const m={};data.trainingsleer.forEach(t=>m[t.category]=(m[t.category]||0)+1);return barChart(m,'#5bc0de');}],
+    ['Hikes per terrein',()=>{const m={};data.hikes.forEach(h=>{if(h.terrain)m[h.terrain]=(m[h.terrain]||0)+1;});return barChart(m,'#8BC34A');}],
+    ['Logboek per type',()=>{const m={};data.logboek.forEach(l=>m[l.type]=(m[l.type]||0)+1);return barChart(m,'#9c27b0');}],
+    ['Stage per jaar',()=>{const m={};data.stages.forEach(s=>m['Jaar '+s.year]=(m['Jaar '+s.year]||0)+1);return barChart(m,'#ff9800');}],
+  ];
+  q('charts-grid').innerHTML=charts.map(([title,fn])=>`<div class="card"><h2>${title}</h2>${fn()}</div>`).join('');
+}
+
+function openSearch(){q('so').classList.add('open');setTimeout(()=>q('gsi').focus(),50);}
+function closeSO(e){if(e.target===q('so'))closeSO2();}
+function closeSO2(){q('so').classList.remove('open');q('gsi').value='';q('sr').innerHTML='<div class="snr">Begin met typen...</div>';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSO2();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch();}});
+
+const SCOLS=[
+  {k:'skills',l:'🎯 Skills',tab:'skills',t:r=>`${r.skill} ${r.module} ${r.notes}`,n:r=>r.skill},
+  {k:'flora',l:'🌿 Flora & Fauna',tab:'flora',t:r=>`${r.nl} ${r.lat} ${r.type} ${r.habitat} ${r.notes}`,n:r=>r.nl},
+  {k:'trainingsleer',l:'💪 Trainingsleer',tab:'trainingsleer',t:r=>`${r.topic} ${r.category} ${r.notes}`,n:r=>r.topic},
+  {k:'hikes',l:'🥾 Hikes',tab:'hikes',t:r=>`${r.name} ${r.location} ${r.terrain} ${r.notes}`,n:r=>r.name},
+  {k:'logboek',l:'📓 Logboek',tab:'logboek',t:r=>`${r.title} ${r.type} ${r.location} ${r.activities} ${r.skills} ${r.reflection}`,n:r=>r.title},
+  {k:'stages',l:'🏕 Stage',tab:'stages',t:r=>`${r.org} ${r.location} ${r.activities} ${r.learned} ${r.reflection}`,n:r=>r.org},
+  {k:'contacten',l:'👥 Contacten',tab:'contacten',t:r=>`${r.name} ${r.org} ${r.role} ${r.notes}`,n:r=>r.name},
+  {k:'boeken',l:'📚 Boeken & Bronnen',tab:'boeken',t:r=>`${r.title} ${r.author} ${r.category} ${r.description} ${r.notes}`,n:r=>r.title},
+  {k:'dagboek',l:'📔 Groeidagboek',tab:'dagboek',t:r=>`${r.title} ${r.text} ${r.mood}`,n:r=>r.title||r.date},
+  {k:'certs',l:'🏅 Certificaten',tab:'certs',t:r=>`${r.name} ${r.issuer} ${r.notes}`,n:r=>r.name},
+  {k:'ervaringen',l:'📅 Ervaringen',tab:'ervaringen',t:r=>`${r.activity} ${r.location} ${r.role} ${r.notes}`,n:r=>r.activity},
+  {k:'doelen',l:'🎯 Doelen',tab:'doelen',t:r=>`${r.doel} ${r.category} ${r.notes}`,n:r=>r.doel},
+];
+function doSearch(){
+  const q_=q('gsi').value.toLowerCase().trim();
+  const res=q('sr');
+  if(!q_||q_.length<2){res.innerHTML='<div class="snr">Begin met typen...</div>';return;}
+  let html='',total=0;
+  for(const col of SCOLS){
+    const matches=data[col.k].filter(r=>col.t(r).toLowerCase().includes(q_));
+    if(!matches.length)continue;
+    total+=matches.length;
+    html+=`<div class="sg">${col.l} (${matches.length})</div>`;
+    html+=matches.slice(0,5).map(r=>`<div class="sri" onclick="goTo('${col.tab}')"><strong>${esc(col.n(r))}</strong></div>`).join('');
+  }
+  res.innerHTML=total?html:`<div class="snr">Geen resultaten voor "<strong>${esc(q_)}</strong>"</div>`;
+}
+function goTo(tab){closeSO2();const btn=document.querySelector(`nav button[onclick*="'${tab}'"]`);if(btn)showTab(tab,btn);}
+
+function exportData(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='voshaar_portfolio_'+today()+'.json';a.click();}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const i=JSON.parse(ev.target.result);if(confirm('Bestaande data overschrijven?')){data=i;save();renderDashboard();alert('Import succesvol!');}}catch(err){alert('Ongeldig bestand.');}};r.readAsText(f);e.target.value='';}
+
+const t=today();
+['s-date','f-date','t-date','h-date','lb-from','lb-to','st-from','st-to','c-date','cert-date','e-date','dg-date'].forEach(id=>{const el=q(id);if(el)el.value=t;});
+renderDashboard();
+</script>
+</body>
+</html>
