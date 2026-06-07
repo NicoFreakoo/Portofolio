@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outdoor Skills Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f3ee;color:#2c2c2a;min-height:100vh}
+.app{max-width:720px;margin:0 auto;padding:2rem 1rem}
+h1{font-size:22px;font-weight:500;margin-bottom:0.25rem}
+.subtitle{font-size:14px;color:#5f5e5a;margin-bottom:1.5rem}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:#fff;border-radius:10px;padding:.75rem 1rem;text-align:center;border:0.5px solid #d3d1c7}
+.stat-num{font-size:22px;font-weight:500}
+.stat-lbl{font-size:12px;color:#5f5e5a;margin-top:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d3d1c7;margin-bottom:1.5rem}
+.tab{padding:8px 14px;font-size:14px;cursor:pointer;border:none;background:none;color:#5f5e5a;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#2c2c2a;border-bottom-color:#2c2c2a;font-weight:500}
+.section{display:none}.section.active{display:block}
+.form-box{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem}
+.form-box h3{font-size:13px;font-weight:500;color:#5f5e5a;margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.single{grid-template-columns:1fr}
+label{font-size:12px;color:#5f5e5a;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;font-size:14px;font-family:inherit;background:#fff;color:#2c2c2a;border:0.5px solid #b4b2a9;border-radius:8px;padding:7px 10px}
+textarea{resize:vertical;min-height:70px}
+.btn-add{background:none;border:0.5px solid #b4b2a9;border-radius:8px;padding:7px 16px;font-size:14px;font-family:inherit;cursor:pointer;color:#2c2c2a}
+.btn-add:hover{background:#f4f3ee}
+.card{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;padding:1rem 1.25rem;margin-bottom:8px}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-title{font-size:15px;font-weight:500}
+.card-meta{font-size:13px;color:#5f5e5a;margin-top:3px}
+.note-text{font-size:13px;color:#5f5e5a;margin-top:8px;line-height:1.6}
+.badge{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:500;white-space:nowrap}
+.b-green{background:#eaf3de;color:#3b6d11}
+.b-amber{background:#faeeda;color:#854f0b}
+.b-blue{background:#e6f1fb;color:#185fa5}
+.b-teal{background:#e1f5ee;color:#0f6e56}
+.b-purple{background:#eeedfe;color:#3c3489}
+.b-gray{background:#f1efe8;color:#5f5e5a}
+.btn-del{background:none;border:none;color:#888;cursor:pointer;font-size:18px;padding:2px 4px;opacity:.5;line-height:1}
+.btn-del:hover{opacity:1;color:#e24b4a}
+.hike-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.hike-stat{font-size:12px;color:#5f5e5a}
+.hike-stat strong{color:#2c2c2a}
+.empty{text-align:center;padding:2rem;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🌲 My Outdoor Skills Journal</h1>
+  <p class="subtitle">Voshaar Outdoor Instructor & Wilderness Guide — MBO</p>
+
+  <div class="stat-row" id="stats"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('skills')">🎯 Skills</button>
+    <button class="tab" onclick="switchTab('trips')">🗺 Trips & Hikes</button>
+    <button class="tab" onclick="switchTab('courses')">📚 Courses</button>
+    <button class="tab" onclick="switchTab('notes')">📓 Reflections</button>
+  </div>
+
+  <!-- SKILLS -->
+  <div id="skills" class="section active">
+    <div class="form-box">
+      <h3>Add a skill or certification</h3>
+      <div class="form-row">
+        <div><label>Skill name</label><input id="s-name" placeholder="e.g. Navigation with compass"></div>
+        <div><label>Category</label>
+          <select id="s-cat">
+            <option>Navigation</option><option>First Aid / Safety</option><option>Outdoor Living</option>
+            <option>Water Skills</option><option>Leadership</option><option>Flora & Fauna</option>
+            <option>Technical Skills</option><option>Certification</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label>Level</label>
+          <select id="s-level">
+            <option value="learning">Still learning</option>
+            <option value="competent">Competent</option>
+            <option value="proficient">Proficient</option>
+            <option value="certified">Certified</option>
+          </select>
+        </div>
+        <div><label>Date acquired (optional)</label><input type="date" id="s-date"></div>
+      </div>
+      <div class="form-row single"><div><label>Notes</label><input id="s-note" placeholder="Context, who taught you, where you learned it..."></div></div>
+      <button class="btn-add" onclick="addSkill()">+ Add skill</button>
+    </div>
+    <div id="skills-list"></div>
+  </div>
+
+  <!-- TRIPS -->
+  <div id="trips" class="section">
+    <div class="form-box">
+      <h3>Add a trip or thru-hike</h3>
+      <div class="form-row">
+        <div><label>Name / route</label><input id="t-name" placeholder="e.g. Pieterpad, Veluwe loop"></div>
+        <div><label>Type</label>
+          <select id="t-type">
+            <option>Day hike</option><option>Multi-day hike</option><option>Thru-hike</option>
+            <option>Canoe/Kayak</option><option>Cycle tour</option><option>Guided group trip</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label>Distance (km)</label><input type="number" id="t-km" placeholder="120"></div>
+        <div><label>Days</label><input type="number" id="t-days" placeholder="5"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Date / year</label><input id="t-date" placeholder="e.g. July 2024"></div>
+        <div><label>Location / region</label><input id="t-loc" placeholder="e.g. Veluwe, Netherlands"></div>
+      </div>
+      <div class="form-row single"><div><label>Notes & highlights</label><textarea id="t-note" placeholder="What did you learn? Memorable moments, challenges..."></textarea></div></div>
+      <button class="btn-add" onclick="addTrip()">+ Add trip</button>
+    </div>
+    <div id="trips-list"></div>
+  </div>
+
+  <!-- COURSES -->
+  <div id="courses" class="section">
+    <div class="form-box">
+      <h3>Add a course or training</h3>
+      <div class="form-row">
+        <div><label>Course name</label><input id="c-name" placeholder="e.g. EHBO, Bushcraft basics"></div>
+        <div><label>Provider / school</label><input id="c-org" placeholder="e.g. Voshaar, Red Cross"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Date completed</label><input type="date" id="c-date"></div>
+        <div><label>Status</label>
+          <select id="c-status">
+            <option>Completed</option><option>In progress</option><option>Planned</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single"><div><label>What you learned / takeaways</label><textarea id="c-note" placeholder="Key things you took away from this course..."></textarea></div></div>
+      <button class="btn-add" onclick="addCourse()">+ Add course</button>
+    </div>
+    <div id="courses-list"></div>
+  </div>
+
+  <!-- REFLECTIONS -->
+  <div id="notes" class="section">
+    <div class="form-box">
+      <h3>Add a reflection</h3>
+      <div class="form-row">
+        <div><label>Title</label><input id="n-title" placeholder="e.g. What I learned leading my first group"></div>
+        <div><label>Date</label><input type="date" id="n-date"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Mood / feeling</label>
+          <select id="n-mood">
+            <option>💪 Energised</option><option>🌱 Growing</option><option>😤 Challenged</option>
+            <option>🎉 Proud</option><option>🤔 Reflecting</option><option>😌 Calm</option>
+          </select>
+        </div>
+        <div><label>Related to</label>
+          <select id="n-tag">
+            <option>General</option><option>A trip</option><option>A course</option>
+            <option>Leadership</option><option>Personal growth</option><option>Nature</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single"><div><label>Your reflection</label><textarea id="n-text" style="min-height:90px" placeholder="Write freely — what happened, what you noticed, what you want to remember..."></textarea></div></div>
+      <button class="btn-add" onclick="addNote()">+ Save reflection</button>
+    </div>
+    <div id="notes-list"></div>
+  </div>
+</div>
+
+<script>
+const STORE = 'otd_v1';
+let data = {skills:[],trips:[],courses:[],notes:[]};
+
+function loadData(){
+  try{const raw=localStorage.getItem(STORE);if(raw)data=JSON.parse(raw);}catch(e){}
+  renderAll();
+}
+function saveData(){
+  try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>{
+    b.classList.toggle('active',['skills','trips','courses','notes'][i]===t);
+  });
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+}
+
+function addSkill(){
+  const name=document.getElementById('s-name').value.trim();
+  if(!name)return alert('Please enter a skill name.');
+  data.skills.push({id:Date.now(),name,cat:document.getElementById('s-cat').value,level:document.getElementById('s-level').value,date:document.getElementById('s-date').value,note:document.getElementById('s-note').value.trim()});
+  saveData();renderSkills();renderStats();
+  ['s-name','s-date','s-note'].forEach(id=>document.getElementById(id).value='');
+}
+
+function addTrip(){
+  const name=document.getElementById('t-name').value.trim();
+  if(!name)return alert('Please enter a trip name.');
+  data.trips.push({id:Date.now(),name,type:document.getElementById('t-type').value,km:document.getElementById('t-km').value,days:document.getElementById('t-days').value,date:document.getElementById('t-date').value.trim(),loc:document.getElementById('t-loc').value.trim(),note:document.getElementById('t-note').value.trim()});
+  saveData();renderTrips();renderStats();
+  ['t-name','t-km','t-days','t-date','t-loc','t-note'].forEach(id=>document.getElementById(id).value='');
+}
+
+function addCourse(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name)return alert('Please enter a course name.');
+  data.courses.push({id:Date.now(),name,org:document.getElementById('c-org').value.trim(),date:document.getElementById('c-date').value,status:document.getElementById('c-status').value,note:document.getElementById('c-note').value.trim()});
+  saveData();renderCourses();renderStats();
+  ['c-name','c-org','c-date','c-note'].forEach(id=>document.getElementById(id).value='');
+}
+
+function addNote(){
+  const title=document.getElementById('n-title').value.trim();
+  if(!title)return alert('Please enter a title.');
+  data.notes.push({id:Date.now(),title,date:document.getElementById('n-date').value,mood:document.getElementById('n-mood').value,tag:document.getElementById('n-tag').value,text:document.getElementById('n-text').value.trim()});
+  saveData();renderNotes();renderStats();
+  ['n-title','n-date','n-text'].forEach(id=>document.getElementById(id).value='');
+}
+
+function del(key,id){
+  if(!confirm('Remove this entry?'))return;
+  data[key]=data[key].filter(x=>x.id!==id);
+  saveData();renderAll();
+}
+
+const lvlBadge={learning:'b-amber',competent:'b-blue',proficient:'b-teal',certified:'b-green'};
+const lvlLabel={learning:'Still learning',competent:'Competent',proficient:'Proficient',certified:'Certified'};
+const stBadge={Completed:'b-green','In progress':'b-amber',Planned:'b-gray'};
+const trBadge={'Thru-hike':'b-teal','Multi-day hike':'b-blue','Day hike':'b-green','Canoe/Kayak':'b-purple','Cycle tour':'b-amber','Guided group trip':'b-teal','Other':'b-gray'};
+
+function renderSkills(){
+  const el=document.getElementById('skills-list');
+  if(!data.skills.length){el.innerHTML='<div class="empty">No skills added yet.<br>Start by adding something you\'ve learned!</div>';return;}
+  el.innerHTML=data.skills.slice().reverse().map(s=>`<div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">${s.name}</div>
+        <div class="card-meta">${s.cat}${s.date?' · '+s.date:''}</div>
+        ${s.note?`<div class="note-text">${s.note}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="badge ${lvlBadge[s.level]}">${lvlLabel[s.level]}</span>
+        <button class="btn-del" onclick="del('skills',${s.id})">×</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function renderTrips(){
+  const el=document.getElementById('trips-list');
+  if(!data.trips.length){el.innerHTML='<div class="empty">No trips logged yet.<br>Add your past thru-hikes and outdoor adventures!</div>';return;}
+  el.innerHTML=data.trips.slice().reverse().map(t=>`<div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">${t.name}</div>
+        <div class="card-meta">${[t.date,t.loc].filter(Boolean).join(' · ')}</div>
+        <div class="hike-stats">
+          ${t.km?`<span class="hike-stat"><strong>${t.km} km</strong></span>`:''}
+          ${t.days?`<span class="hike-stat"><strong>${t.days}</strong> days</span>`:''}
+        </div>
+        ${t.note?`<div class="note-text">${t.note}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="badge ${trBadge[t.type]||'b-gray'}">${t.type}</span>
+        <button class="btn-del" onclick="del('trips',${t.id})">×</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function renderCourses(){
+  const el=document.getElementById('courses-list');
+  if(!data.courses.length){el.innerHTML='<div class="empty">No courses added yet.</div>';return;}
+  el.innerHTML=data.courses.slice().reverse().map(c=>`<div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">${c.name}</div>
+        <div class="card-meta">${[c.org,c.date].filter(Boolean).join(' · ')}</div>
+        ${c.note?`<div class="note-text">${c.note}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span class="badge ${stBadge[c.status]||'b-gray'}">${c.status}</span>
+        <button class="btn-del" onclick="del('courses',${c.id})">×</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function renderNotes(){
+  const el=document.getElementById('notes-list');
+  if(!data.notes.length){el.innerHTML='<div class="empty">No reflections yet.<br>Write about what you\'ve experienced and learned.</div>';return;}
+  el.innerHTML=data.notes.slice().reverse().map(n=>`<div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">${n.mood} ${n.title}</div>
+        <div class="card-meta">${[n.date,n.tag].filter(Boolean).join(' · ')}</div>
+        ${n.text?`<div class="note-text">${n.text}</div>`:''}
+      </div>
+      <button class="btn-del" onclick="del('notes',${n.id})">×</button>
+    </div>
+  </div>`).join('');
+}
+
+function renderStats(){
+  const km=data.trips.reduce((s,t)=>s+(parseFloat(t.km)||0),0);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-num">${data.skills.length}</div><div class="stat-lbl">skills</div></div>
+    <div class="stat"><div class="stat-num">${data.trips.length}</div><div class="stat-lbl">trips & hikes</div></div>
+    <div class="stat"><div class="stat-num">${data.courses.length}</div><div class="stat-lbl">courses</div></div>
+    <div class="stat"><div class="stat-num">${Math.round(km)}</div><div class="stat-lbl">km logged</div></div>`;
+}
+
+function renderAll(){renderStats();renderSkills();renderTrips();renderCourses();renderNotes();}
+loadData();
+</script>
+</body>
+</html>
