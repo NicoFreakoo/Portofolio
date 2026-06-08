@@ -119,9 +119,6 @@ tbody td{padding:8px 10px;vertical-align:top}
 </style>
 </head>
 <body>
-</style>
-</head>
-<body>
 
 <header>
   <div><h1>🌿 Voshaar Portfolio</h1><span>Outdoorsports &amp; Guiding · Persoonlijk leerlogboek</span></div>
@@ -136,6 +133,7 @@ tbody td{padding:8px 10px;vertical-align:top}
   <button class="active" onclick="showTab('dashboard',this)">📊 Overzicht</button>
   <button onclick="showTab('skills',this)">🎯 Skills</button>
   <button onclick="showTab('flora',this)">🌿 Flora &amp; Fauna</button>
+  <button onclick="showTab('vogels',this)">🐦 Vogels</button>
   <button onclick="showTab('trainingsleer',this)">💪 Trainingsleer</button>
   <button onclick="showTab('hikes',this)">🥾 Hikes</button>
   <button onclick="showTab('logboek',this)">📓 Logboek</button>
@@ -188,6 +186,31 @@ tbody td{padding:8px 10px;vertical-align:top}
   <div class="card">
     <div class="sb"><input id="fs-q" placeholder="Zoeken..." oninput="renderFlora()"><select id="fs-type" onchange="renderFlora()"><option value="">Alle typen</option><option>Plant</option><option>Boom / struik</option><option>Paddenstoel / schimmel</option><option>Vogel</option><option>Zoogdier</option><option>Reptielen / amfibieën</option><option>Insect / spin</option><option>Vis</option></select><select id="fs-status" onchange="renderFlora()"><option value="">Alle statussen</option><option>Wil leren</option><option>Bezig</option><option>Ken ik</option></select></div>
     <div id="flora-wrap"><div class="empty-state"><div class="icon">🌿</div><p>Nog geen flora/fauna.</p></div></div>
+  </div>
+</div>
+
+<div id="tab-vogels" class="tab-panel">
+  <div class="card"><h2>Vogel toevoegen</h2>
+    <div class="form-row">
+      <div class="fg grow"><label>Nederlandse naam</label><input id="v-nl" placeholder="bijv. Grote bonte specht..."></div>
+      <div class="fg grow"><label>Latijnse naam</label><input id="v-lat" placeholder="bijv. Dendrocopos major"></div>
+      <div class="fg"><label>Datum</label><input id="v-date" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg grow"><label>Habitat / vindplaats</label><input id="v-habitat" placeholder="bijv. Loofbos, Stadspark..."></div>
+      <div class="fg"><label>Uiterlijk herkennen</label><select id="v-status"><option>Wil leren</option><option>Bezig</option><option>Herken ik</option></select></div>
+      <div class="fg"><label>Zang / roep</label><select id="v-song"><option>Nog niet</option><option>Bezig</option><option>Ken ik</option></select></div>
+    </div>
+    <div class="form-row"><div class="fg grow"><label>Notities (herkenning, gedrag, bijzonderheden)</label><textarea id="v-notes" placeholder="Kenmerken, voorkomen, seizoen..."></textarea></div></div>
+    <button class="btn" onclick="addVogel()">+ Toevoegen</button>
+  </div>
+  <div class="card">
+    <div class="sb">
+      <input id="vs-q" placeholder="Zoeken..." oninput="renderVogels()">
+      <select id="vs-status" onchange="renderVogels()"><option value="">Alle statussen</option><option>Wil leren</option><option>Bezig</option><option>Herken ik</option></select>
+      <select id="vs-song" onchange="renderVogels()"><option value="">Alle zang</option><option>Nog niet</option><option>Bezig</option><option>Ken ik</option></select>
+    </div>
+    <div id="vogels-wrap"><div class="empty-state"><div class="icon">🐦</div><p>Nog geen vogels.</p></div></div>
   </div>
 </div>
 
@@ -348,8 +371,8 @@ tbody td{padding:8px 10px;vertical-align:top}
 
 <script>
 const SK='voshaar_v3';
-let data={skills:[],flora:[],trainingsleer:[],hikes:[],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
-const SEED={skills:[],flora:[],trainingsleer:[],hikes:[],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
+let data={skills:[],flora:[],vogels:[],trainingsleer:[],hikes:[],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
+const SEED={skills:[],flora:[],vogels:[],trainingsleer:[],hikes:[{id:"at2025seed1",name:"Appalachian Trail — Harpers Ferry → Katahdin + Georgia → Nantahala",location:"Harpers Ferry, WV → Mount Katahdin, ME + Springer Mountain, GA → Nantahala, NC",date:"2025-06-01",distance:"2102",duration:"97 dagen (90 + ~7)",elevation:"",solo:"Solo",terrain:"Bergen",conditions:"",notes:"Harpers Ferry, West Virginia tot Mount Katahdin — precies 3 maanden. Volgende zomer ook nog de sectie van Springer Mountain (Georgia) tot Nantahala (±220 km, ±7 dagen) — km en dagen al meegeteld in totaal."}],logboek:[],stages:[],contacten:[],boeken:[],dagboek:[],certs:[],ervaringen:[],doelen:[]};
 
 function save(){localStorage.setItem(SK,JSON.stringify(data));}
 function load(){
@@ -414,6 +437,21 @@ function renderFlora(){
   const w=q('flora-wrap');
   if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🌿</div><p>Geen resultaten.</p></div>';return;}
   w.innerHTML=`<table><thead><tr><th>Naam (NL)</th><th>Latijn</th><th>Type</th><th>Status</th><th>Habitat</th><th>Datum</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.nl)}</strong></td><td><em>${esc(x.lat)}</em></td><td>${esc(x.type)}</td><td>${sBadge(x.status)}</td><td>${esc(x.habitat)}</td><td>${esc(x.date)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('flora','${x.id}',renderFlora)">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function addVogel(){
+  const n=val('v-nl');if(!n){alert('Vul een naam in.');return;}
+  data.vogels.push({id:uid(),nl:n,lat:val('v-lat'),date:val('v-date')||today(),habitat:val('v-habitat'),status:val('v-status'),song:val('v-song'),notes:val('v-notes')});
+  save();clr('v-nl','v-lat','v-habitat','v-notes');renderVogels();
+}
+function renderVogels(){
+  const q_=val('vs-q').toLowerCase(),fs_=val('vs-status'),fsg=val('vs-song');
+  let r=data.vogels.filter(x=>{if(fs_&&x.status!==fs_)return false;if(fsg&&x.song!==fsg)return false;return!q_||JSON.stringify(x).toLowerCase().includes(q_);}).sort((a,b)=>a.nl.localeCompare(b.nl));
+  const w=q('vogels-wrap');
+  if(!r.length){w.innerHTML='<div class="empty-state"><div class="icon">🐦</div><p>Geen resultaten.</p></div>';return;}
+  const sVis={'Wil leren':'bg-yellow','Bezig':'bg-blue','Herken ik':'bg-green'};
+  const sSong={'Nog niet':'bg-grey','Bezig':'bg-blue','Ken ik':'bg-purple'};
+  w.innerHTML=`<table><thead><tr><th>Naam (NL)</th><th>Latijn</th><th>Habitat</th><th>Uiterlijk</th><th>Zang / roep</th><th>Datum</th><th>Notities</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td><strong>${esc(x.nl)}</strong></td><td><em>${esc(x.lat)}</em></td><td>${esc(x.habitat)}</td><td><span class="badge ${sVis[x.status]||'bg-grey'}">${esc(x.status)}</span></td><td><span class="badge ${sSong[x.song]||'bg-grey'}">${x.song==='Ken ik'?'🎵 ':x.song==='Bezig'?'🎵 ':''}${esc(x.song)}</span></td><td>${esc(x.date)}</td><td class="nc" title="${esc(x.notes)}">${esc(x.notes)}</td><td><button class="btn btn-sm btn-danger" onclick="del('vogels','${x.id}',renderVogels)">✕</button></td></tr>`).join('')}</tbody></table>`;
 }
 
 function addTraining(){
@@ -557,66 +595,16 @@ function barChart(entries,color='#3a7232'){
 }
 function renderDashboard(){
   const floraDone=data.flora.filter(f=>f.status==='Ken ik').length;
+  const vogelsDone=data.vogels.filter(v=>v.status==='Herken ik').length;
+  const vogelsSong=data.vogels.filter(v=>v.song==='Ken ik').length;
   const km=data.hikes.reduce((s,r)=>s+(parseFloat(r.distance)||0),0);
   const dOpen=data.doelen.filter(d=>d.status!=='Behaald').length;
   q('stat-grid').innerHTML=[
     [data.skills.length,'Skills'],[data.flora.length,'Flora & fauna'],[floraDone,'Flora gekend'],
+    [data.vogels.length,'Vogels'],[vogelsDone,'Vogels herkend'],[vogelsSong,'Zang gekend'],
     [data.trainingsleer.length,'Trainingsleer'],[data.hikes.length,'Eigen hikes'],[Math.round(km),'km gehiked'],
     [data.logboek.length,'Logboek weken'],[data.stages.length,'Stages'],[data.contacten.length,'Contacten'],
     [data.boeken.length,'Boeken & bronnen'],[data.certs.length,'Certificaten'],[dOpen,'Open doelen'],
   ].map(([n,l])=>`<div class="stat-card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
   const charts=[
-    ['Skills per module',()=>{const m={};data.skills.forEach(s=>m[s.module||'Overig']=(m[s.module||'Overig']||0)+1);return barChart(m);}],
-    ['Flora & Fauna',()=>{const m={'Wil leren':0,'Bezig':0,'Ken ik':0};data.flora.forEach(f=>m[f.status]=(m[f.status]||0)+1);return barChart(m,'#5cb85c');}],
-    ['Trainingsleer',()=>{const m={};data.trainingsleer.forEach(t=>m[t.category]=(m[t.category]||0)+1);return barChart(m,'#5bc0de');}],
-    ['Hikes per terrein',()=>{const m={};data.hikes.forEach(h=>{if(h.terrain)m[h.terrain]=(m[h.terrain]||0)+1;});return barChart(m,'#8BC34A');}],
-    ['Logboek per type',()=>{const m={};data.logboek.forEach(l=>m[l.type]=(m[l.type]||0)+1);return barChart(m,'#9c27b0');}],
-    ['Stage per jaar',()=>{const m={};data.stages.forEach(s=>m['Jaar '+s.year]=(m['Jaar '+s.year]||0)+1);return barChart(m,'#ff9800');}],
-  ];
-  q('charts-grid').innerHTML=charts.map(([title,fn])=>`<div class="card"><h2>${title}</h2>${fn()}</div>`).join('');
-}
-
-function openSearch(){q('so').classList.add('open');setTimeout(()=>q('gsi').focus(),50);}
-function closeSO(e){if(e.target===q('so'))closeSO2();}
-function closeSO2(){q('so').classList.remove('open');q('gsi').value='';q('sr').innerHTML='<div class="snr">Begin met typen...</div>';}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSO2();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch();}});
-
-const SCOLS=[
-  {k:'skills',l:'🎯 Skills',tab:'skills',t:r=>`${r.skill} ${r.module} ${r.notes}`,n:r=>r.skill},
-  {k:'flora',l:'🌿 Flora & Fauna',tab:'flora',t:r=>`${r.nl} ${r.lat} ${r.type} ${r.habitat} ${r.notes}`,n:r=>r.nl},
-  {k:'trainingsleer',l:'💪 Trainingsleer',tab:'trainingsleer',t:r=>`${r.topic} ${r.category} ${r.notes}`,n:r=>r.topic},
-  {k:'hikes',l:'🥾 Hikes',tab:'hikes',t:r=>`${r.name} ${r.location} ${r.terrain} ${r.notes}`,n:r=>r.name},
-  {k:'logboek',l:'📓 Logboek',tab:'logboek',t:r=>`${r.title} ${r.type} ${r.location} ${r.activities} ${r.skills} ${r.reflection}`,n:r=>r.title},
-  {k:'stages',l:'🏕 Stage',tab:'stages',t:r=>`${r.org} ${r.location} ${r.activities} ${r.learned} ${r.reflection}`,n:r=>r.org},
-  {k:'contacten',l:'👥 Contacten',tab:'contacten',t:r=>`${r.name} ${r.org} ${r.role} ${r.notes}`,n:r=>r.name},
-  {k:'boeken',l:'📚 Boeken & Bronnen',tab:'boeken',t:r=>`${r.title} ${r.author} ${r.category} ${r.description} ${r.notes}`,n:r=>r.title},
-  {k:'dagboek',l:'📔 Groeidagboek',tab:'dagboek',t:r=>`${r.title} ${r.text} ${r.mood}`,n:r=>r.title||r.date},
-  {k:'certs',l:'🏅 Certificaten',tab:'certs',t:r=>`${r.name} ${r.issuer} ${r.notes}`,n:r=>r.name},
-  {k:'ervaringen',l:'📅 Ervaringen',tab:'ervaringen',t:r=>`${r.activity} ${r.location} ${r.role} ${r.notes}`,n:r=>r.activity},
-  {k:'doelen',l:'🎯 Doelen',tab:'doelen',t:r=>`${r.doel} ${r.category} ${r.notes}`,n:r=>r.doel},
-];
-function doSearch(){
-  const q_=q('gsi').value.toLowerCase().trim();
-  const res=q('sr');
-  if(!q_||q_.length<2){res.innerHTML='<div class="snr">Begin met typen...</div>';return;}
-  let html='',total=0;
-  for(const col of SCOLS){
-    const matches=data[col.k].filter(r=>col.t(r).toLowerCase().includes(q_));
-    if(!matches.length)continue;
-    total+=matches.length;
-    html+=`<div class="sg">${col.l} (${matches.length})</div>`;
-    html+=matches.slice(0,5).map(r=>`<div class="sri" onclick="goTo('${col.tab}')"><strong>${esc(col.n(r))}</strong></div>`).join('');
-  }
-  res.innerHTML=total?html:`<div class="snr">Geen resultaten voor "<strong>${esc(q_)}</strong>"</div>`;
-}
-function goTo(tab){closeSO2();const btn=document.querySelector(`nav button[onclick*="'${tab}'"]`);if(btn)showTab(tab,btn);}
-
-function exportData(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='voshaar_portfolio_'+today()+'.json';a.click();}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const i=JSON.parse(ev.target.result);if(confirm('Bestaande data overschrijven?')){data=i;save();renderDashboard();alert('Import succesvol!');}}catch(err){alert('Ongeldig bestand.');}};r.readAsText(f);e.target.value='';}
-
-const t=today();
-['s-date','f-date','t-date','h-date','lb-from','lb-to','st-from','st-to','c-date','cert-date','e-date','dg-date'].forEach(id=>{const el=q(id);if(el)el.value=t;});
-renderDashboard();
-</script>
-</body>
-</html>
+    ['Skills per module',()=>{const m={};data.skills.forEach(s=>m[s.mod
